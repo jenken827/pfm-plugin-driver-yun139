@@ -1,0 +1,7 @@
+{
+  "driver_id": "yun139",
+  "exec": "./pfm-plugin-yun139",
+  "abi_version": 1,
+  "name": "pfm-yun139",
+  "version": "1.0.0"
+}

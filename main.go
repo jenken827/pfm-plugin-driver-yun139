@@ -5,7 +5,7 @@
 package main
 
 import (
-	_ "jenken827.com/jenken827/pfm-plugin-yun139/driver/yun139"
+	_ "jenken827.com/jenken827/pfm-plugin-driver-yun139/driver/yun139"
 	"jenken827.com/jenken827/pfm/plugin/sdk"
 )
 

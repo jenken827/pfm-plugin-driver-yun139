@@ -1,4 +1,4 @@
-module jenken827.com/jenken827/pfm-plugin-yun139
+module jenken827.com/jenken827/pfm-plugin-driver-yun139
 
 go 1.25.1
 

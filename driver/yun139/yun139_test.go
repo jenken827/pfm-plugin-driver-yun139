@@ -16,10 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"jenken827.com/jenken827/pfm/driver/types"
-	"jenken827.com/jenken827/pfm/proto/gen/entity"
-	"jenken827.com/jenken827/pfm/proto/gen/native"
-	"jenken827.com/jenken827/pfm/utils"
+	"github.com/jenken827/pfm-plugin-sdk/driver/types"
 )
 
 // fakeNode 假服务器上的节点
@@ -433,9 +430,9 @@ func makeAuthorization(token string, expire time.Time) string {
 // newTestDriver 构造指向假服务器的驱动
 func newTestDriver(authorization string, thread int) *Yun139Driver {
 	return &Yun139Driver{
-		Config: &native.Yun139DriverConfig{
-			Authorization: utils.StringPtr(authorization),
-			RootId:        utils.StringPtr("/"),
+		Config: &Config{
+			Authorization: authorization,
+			RootID:        "/",
 		},
 		ProviderConfig: types.ProviderConfig{},
 		refresher:      &tokenRefresher{authorization: authorization},
@@ -1114,8 +1111,8 @@ func (r *recordingPersister) UpdateConfig(_ uint32, configJSON string) error {
 func TestPersistAuthorizationDefersUntilPersisterInjected(t *testing.T) {
 	p := &recordingPersister{}
 	d := &Yun139Driver{
-		Config: &native.Yun139DriverConfig{Authorization: utils.StringPtr("old-auth")},
-		Orm:    &entity.StorageProviderORM{Id: utils.Uint32Ptr(9)},
+		Config:     &Config{Authorization: "old-auth"},
+		providerID: 9,
 	}
 
 	d.persistAuthorization("new-auth")

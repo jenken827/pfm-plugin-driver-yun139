@@ -11,17 +11,16 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/jenken827/pfm-plugin-sdk/driver/types"
+	"github.com/jenken827/pfm-plugin-sdk/plugin/sdk/logx"
 	"github.com/robfig/cron/v3"
-	"jenken827.com/jenken827/pfm/driver/types"
-	"jenken827.com/jenken827/pfm/pkg/llog"
-	"jenken827.com/jenken827/pfm/proto/gen/entity"
-	"jenken827.com/jenken827/pfm/proto/gen/native"
 )
 
 // Yun139Driver 移动云盘驱动（新版个人云 personal_new）
 type Yun139Driver struct {
-	Config *native.Yun139DriverConfig
-	Orm    *entity.StorageProviderORM
+	Config *Config
+	// providerID 宿主下发的 provider 主键，仅用于把刷新后的 Authorization 回写配置
+	providerID uint32
 
 	ProviderConfig  types.ProviderConfig
 	configPersister types.ProviderConfigPersister
@@ -48,12 +47,12 @@ type Yun139Driver struct {
 
 // GetType 获取存储驱动类型
 func (d *Yun139Driver) GetType() string {
-	return types.DriverYun139
+	return DriverID
 }
 
 // GetName 获取驱动名称
 func (d *Yun139Driver) GetName() string {
-	return types.DriverYun139
+	return DriverID
 }
 
 // GetConfig 获取驱动配置
@@ -257,7 +256,7 @@ func (d *Yun139Driver) doRequest(ctx context.Context, method, endpoint string, r
 
 	// 鉴权类失败：强制刷新 Authorization 后重试一次
 	if authFailed {
-		llog.C(ctx).Warnf("yun139 auth rejected on %s, forcing authorization refresh", endpoint)
+		logx.C(ctx).Warnf("yun139 auth rejected on %s, forcing authorization refresh", endpoint)
 		if err := d.forceRefresh(ctx); err != nil {
 			return nil, err
 		}

@@ -20,8 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"jenken827.com/jenken827/pfm/pkg/llog"
-	"jenken827.com/jenken827/pfm/utils"
+	"github.com/jenken827/pfm-plugin-sdk/plugin/sdk/logx"
 )
 
 // errAuthInvalid Authorization 已失效且无法自动续期，需要用户重新复制
@@ -362,25 +361,25 @@ func xmlEscape(s string) string {
 
 // persistAuthorization 把刷新后的 Authorization 写回内存配置并持久化
 func (d *Yun139Driver) persistAuthorization(newAuthorization string) {
-	d.Config.Authorization = utils.StringPtr(newAuthorization)
+	d.Config.Authorization = newAuthorization
 	d.persistAuthorizationIfPossible()
 }
 
 // persistAuthorizationIfPossible 写回配置；persister 未注入时记待补写
 // （构造期 warmup 可能已刷新 Authorization，那会儿 persister 还没注入）
 func (d *Yun139Driver) persistAuthorizationIfPossible() {
-	if d.configPersister == nil || d.Orm == nil || d.Orm.Id == nil {
+	if d.configPersister == nil || d.providerID == 0 {
 		d.pendingPersist.Store(true)
 		return
 	}
 	payload, err := json.Marshal(d.Config)
 	if err != nil {
-		llog.L().Errorf("yun139 marshal config failed: %v", err)
+		logx.L().Errorf("yun139 marshal config failed: %v", err)
 		d.pendingPersist.Store(true)
 		return
 	}
-	if err := d.configPersister.UpdateConfig(*d.Orm.Id, string(payload)); err != nil {
-		llog.L().Errorf("yun139 persist authorization failed: %v", err)
+	if err := d.configPersister.UpdateConfig(d.providerID, string(payload)); err != nil {
+		logx.L().Errorf("yun139 persist authorization failed: %v", err)
 		d.pendingPersist.Store(true)
 		return
 	}

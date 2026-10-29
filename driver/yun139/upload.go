@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"sync"
 
-	"jenken827.com/jenken827/pfm/pkg/llog"
+	"github.com/jenken827/pfm-plugin-sdk/plugin/sdk/logx"
 )
 
 // partSizeFor 按文件大小选择分片大小。
@@ -198,7 +198,7 @@ func (d *Yun139Driver) uploadPartInfos(ctx context.Context, uploadInfos []Person
 				errChan <- fmt.Errorf("upload part %d failed: %w", info.PartNumber, err)
 				return
 			}
-			llog.C(ctx).Debugf("yun139 uploaded part %d", info.PartNumber)
+			logx.C(ctx).Debugf("yun139 uploaded part %d", info.PartNumber)
 		}(info, part)
 	}
 

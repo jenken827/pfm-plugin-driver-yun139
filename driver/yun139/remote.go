@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"jenken827.com/jenken827/pfm/driver/types"
+	"github.com/jenken827/pfm-plugin-sdk/driver/types"
 )
 
 var _ types.RemoteLister = (*Yun139Driver)(nil)

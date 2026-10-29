@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"jenken827.com/jenken827/pfm/driver/types"
-	"jenken827.com/jenken827/pfm/pkg/llog"
+	"github.com/jenken827/pfm-plugin-sdk/driver/types"
+	"github.com/jenken827/pfm-plugin-sdk/plugin/sdk/logx"
 )
 
 // dirBackend 把 AllocateUploadDir 的路径语义映射到移动云 fileId 树
@@ -100,8 +100,8 @@ func (b *dirBackend) findChild(ctx context.Context, parentFileID, name string) (
 
 // rootID 返回配置的根目录 fileId（新版个人云根为 "/"）
 func (d *Yun139Driver) rootID() string {
-	if d.Config != nil && d.Config.GetRootId() != "" {
-		return d.Config.GetRootId()
+	if d.Config != nil && d.Config.RootID != "" {
+		return d.Config.RootID
 	}
 	return "/"
 }
@@ -200,7 +200,7 @@ func (d *Yun139Driver) Upload(ctx context.Context, src types.UploadSource,
 		return nil, err
 	}
 
-	llog.C(ctx).Infof("yun139 upload success: %s, file_id: %s, size: %d",
+	logx.C(ctx).Infof("yun139 upload success: %s, file_id: %s, size: %d",
 		uploadName, refs[0].ProviderFileID, fileSize)
 	return refs, nil
 }
@@ -227,7 +227,7 @@ func (d *Yun139Driver) uploadFile(ctx context.Context, dirFileID, fullPath, name
 
 	// exist=true：云端已有同名同内容文件（秒传命中），无需上传分片
 	if createResp.Data.Exist {
-		llog.C(ctx).Infof("yun139 rapid upload success (exist): %s, file_id: %s", name, fileID)
+		logx.C(ctx).Infof("yun139 rapid upload success (exist): %s, file_id: %s", name, fileID)
 		return []types.FileRef{uploadFileRef(fileID, fullPath, name, fileSize)}, nil
 	}
 
@@ -236,7 +236,7 @@ func (d *Yun139Driver) uploadFile(ctx context.Context, dirFileID, fullPath, name
 		if fileID == "" {
 			return nil, fmt.Errorf("create upload returned neither fileId nor partInfos")
 		}
-		llog.C(ctx).Infof("yun139 rapid upload success: %s, file_id: %s", name, fileID)
+		logx.C(ctx).Infof("yun139 rapid upload success: %s, file_id: %s", name, fileID)
 		return []types.FileRef{uploadFileRef(fileID, fullPath, name, fileSize)}, nil
 	}
 
@@ -373,7 +373,7 @@ func (d *Yun139Driver) BatchDelete(ctx context.Context, refs []types.FileRef) ([
 
 	for _, fileID := range order {
 		if err := d.removeFile(ctx, fileID); err != nil {
-			llog.C(ctx).Errorf("yun139 delete file %s failed: %v", fileID, err)
+			logx.C(ctx).Errorf("yun139 delete file %s failed: %v", fileID, err)
 			for _, i := range indexed[fileID] {
 				results[i].Error = err
 			}

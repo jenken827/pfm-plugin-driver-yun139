@@ -387,9 +387,9 @@ func (d *Yun139Driver) BatchDelete(ctx context.Context, refs []types.FileRef) ([
 	return results, nil
 }
 
-// removeFile 删除文件（移动云个人云为逐个删除）
+// removeFile 删除文件（移入回收站；接口只接受 fileIds 数组）
 func (d *Yun139Driver) removeFile(ctx context.Context, fileID string) error {
-	return d.post(ctx, endpointTrash, map[string]any{"fileId": fileID}, nil)
+	return d.post(ctx, endpointTrash, map[string]any{"fileIds": []string{fileID}}, nil)
 }
 
 // Close 实现 types.Closer：停止定时刷新。

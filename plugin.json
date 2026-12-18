@@ -4,5 +4,5 @@
   "exec": "./pfm-plugin-driver-yun139",
   "abi_version": 1,
   "name": "pfm-plugin-driver-yun139",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

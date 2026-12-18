@@ -127,8 +127,15 @@ func (f *fake139) route(w http.ResponseWriter, r *http.Request) {
 		f.guardAuth(w, r, f.handleComplete)
 	case strings.HasSuffix(r.URL.Path, endpointGetDownloadUrl):
 		f.guardAuth(w, r, f.handleGetDownloadURL)
-	case strings.HasSuffix(r.URL.Path, endpointTrash):
+	case strings.HasSuffix(r.URL.Path, "/recyclebin/batchTrash"):
 		f.guardAuth(w, r, f.handleTrash)
+	case strings.HasSuffix(r.URL.Path, "/file/trash"):
+		// 旧端点已下线：真实服务返回 HTTP 404 + 误导性的 04000005「认证失败」
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"success": false, "code": "04000005", "message": "认证失败", "data": nil,
+		})
 	default:
 		http.NotFound(w, r)
 	}
@@ -408,14 +415,20 @@ func (f *fake139) handleGetDownloadURL(w http.ResponseWriter, r *http.Request) {
 
 func (f *fake139) handleTrash(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		FileID string `json:"fileId"`
+		FileIDs []string `json:"fileIds"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&body)
+	if len(body.FileIDs) == 0 {
+		f.fail(w, "04000002", "文件或文件夹id不能为空")
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.deleted = append(f.deleted, body.FileID)
-	if n, ok := f.nodes[body.FileID]; ok {
-		n.deleted = true
+	for _, id := range body.FileIDs {
+		f.deleted = append(f.deleted, id)
+		if n, ok := f.nodes[id]; ok {
+			n.deleted = true
+		}
 	}
 	f.ok(w, nil)
 }

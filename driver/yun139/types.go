@@ -17,8 +17,8 @@ const (
 	endpointComplete = "/file/complete"
 	// endpointGetDownloadUrl 取下载直链
 	endpointGetDownloadUrl = "/file/getDownloadUrl"
-	// endpointTrash 移入回收站
-	endpointTrash = "/file/trash"
+	// endpointTrash 批量移入回收站（旧 /file/trash 已下线，返回 404 + 04000005）
+	endpointTrash = "/recyclebin/batchTrash"
 	// endpointDelete 彻底删除
 	endpointDelete = "/file/delete"
 )

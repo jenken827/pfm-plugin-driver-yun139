@@ -236,6 +236,10 @@ func (d *Yun139Driver) execute(req *http.Request) ([]byte, bool, error) {
 		if isAuthError(respBody) {
 			return respBody, true, nil
 		}
+		if resp.StatusCode != http.StatusOK {
+			return respBody, false, fmt.Errorf("yun139 api error on %s (http %d): code=%s, %s",
+				req.URL.Path, resp.StatusCode, base.Code, base.errMessage())
+		}
 		return respBody, false, fmt.Errorf("yun139 api error on %s: code=%s, %s",
 			req.URL.Path, base.Code, base.errMessage())
 	}
